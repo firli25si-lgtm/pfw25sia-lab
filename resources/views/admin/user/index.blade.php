@@ -34,6 +34,7 @@
                                     <th class="border-0 rounded-start">No</th>
                                     <th class="border-0">Name</th>
                                     <th class="border-0">Email</th>
+                                    <th class="border-0">Role</th>
                                     <th class="border-0">Dibuat</th>
                                     <th class="border-0 rounded-end">Action</th>
                                 </tr>
@@ -44,6 +45,7 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $item->name }}</td>
                                         <td>{{ $item->email }}</td>
+                                        <td>{{ $item->role }}</td>
                                         <td>{{ $item->created_at?->format('d-m-Y H:i') }}</td>
                                         <td>
                                             <a href="{{ route('user.edit', $item->id) }}" class="btn btn-info btn-sm">Edit</a>
@@ -58,7 +60,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted">Belum ada data user.</td>
+                                        <td colspan="6" class="text-center text-muted">Belum ada data user.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

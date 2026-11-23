@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MahasiswaController;
@@ -45,7 +46,25 @@ Route::post('question/store', [QuestionController::class, 'store'])
 Route::get('question', [QuestionController::class, 'index'])
 		->name('question.index');
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
-		->name('dashboard.index');
-Route::resource('pelanggan', PelangganController::class);
-Route::resource('user', UserController::class);
+// ---------- Authentication ----------
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('checkislogin')
+    ->name('logout');
+
+// ---------- Halaman yang wajib login ----------
+Route::middleware(['checkislogin'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard.index');
+
+    // Hanya Super Admin yang boleh mengelola data user
+    Route::middleware(['checkrole:Super Admin'])->group(function () {
+        Route::resource('user', UserController::class);
+    });
+
+    // Super Admin dan Mitra boleh mengakses data pelanggan
+    Route::middleware(['checkrole:Super Admin,Mitra'])->group(function () {
+        Route::resource('pelanggan', PelangganController::class);
+    });
+});

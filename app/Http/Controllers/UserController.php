@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -34,11 +35,13 @@ class UserController extends Controller
             'name'     => 'required|string|max:100',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:8|confirmed',
+            'role'     => ['required', Rule::in(User::ROLES)],
         ]);
 
         $data['name']     = $request->name;
         $data['email']    = $request->email;
         $data['password'] = Hash::make($request->password);
+        $data['role']     = $request->role;
 
         User::create($data);
 
@@ -73,10 +76,12 @@ class UserController extends Controller
             'email'    => 'required|email|unique:users,email,' . $user->id,
             // password opsional saat edit; kosongkan jika tidak ingin diganti
             'password' => 'nullable|min:8|confirmed',
+            'role'     => ['required', Rule::in(User::ROLES)],
         ]);
 
         $user->name  = $request->name;
         $user->email = $request->email;
+        $user->role  = $request->role;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
